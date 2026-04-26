@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Weather App</title>
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: lightblue;
+    transition: 0.5s;
+}
+.container {
+    margin-top: 100px;
+}
+input {
+    padding: 10px;
+    width: 200px;
+}
+button {
+    padding: 10px;
+    cursor: pointer;
+}
+#result {
+    margin-top: 20px;
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🌦 Weather App</h1>
+    <input type="text" id="city" placeholder="Enter city name">
+    <button onclick="getWeather()">Search</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+async function getWeather() {
+    let city = document.getElementById("city").value;
+
+    let apiKey = "9d079ddd893c2d1edb0ff576154db87a";
+    let url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+    try {
+        let response = await fetch(url);
+        let data = await response.json();
+
+        if (data.cod == "404") {
+            document.getElementById("result").innerHTML = "❌ City not found";
+            return;
+        }
+
+        let temp = data.main.temp;
+        let weather = data.weather[0].main;
+        let humidity = data.main.humidity;
+        let wind = data.wind.speed;
+        let cityName = data.name;
+
+        // Outfit suggestion
+        let suggestion = "";
+        if (temp > 30) {
+            suggestion = "👕 Wear light clothes";
+        } else if (temp < 20) {
+            suggestion = "🧥 Wear warm clothes";
+        } else {
+            suggestion = "🙂 Weather is normal";
+        }
+
+        // Background change
+        if (weather == "Rain") {
+            document.body.style.background = "gray";
+        } else if (weather == "Clouds") {
+            document.body.style.background = "lightgray";
+        } else if (weather == "Clear") {
+            document.body.style.background = "skyblue";
+        }
+
+        document.getElementById("result").innerHTML = `
+        🌡 Temperature: ${temp}°C <br>
+        🌥 Weather: ${weather} <br>
+        💧 Humidity: ${humidity}% <br>
+        🌬 Wind Speed: ${wind} m/s <br>
+        📍 City: ${cityName} <br><br>
+        💡 ${suggestion}
+        `;
+
+    } catch (error) {
+        document.getElementById("result").innerHTML = "⚠️ Error fetching data";
+    }
+}
+</script>
+
+</body>
+</html>
